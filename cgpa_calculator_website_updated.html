@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AAU / BSMRAAU Curriculum CGPA Calculator</title>
+  <style>
+:root {
+  --bg: #08111f;
+  --panel: rgba(255, 255, 255, 0.08);
+  --panel-strong: rgba(255, 255, 255, 0.12);
+  --line: rgba(255, 255, 255, 0.14);
+  --text: #f4f7fb;
+  --muted: #aab7c7;
+  --accent: #55d6be;
+  --accent-2: #7aa7ff;
+  --danger: #ff6b6b;
+  --warning: #ffd166;
+  --success: #7bd88f;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  --radius: 24px;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:
+    radial-gradient(circle at 10% 10%, rgba(85, 214, 190, 0.16), transparent 32%),
+    radial-gradient(circle at 85% 0%, rgba(122, 167, 255, 0.18), transparent 36%),
+    linear-gradient(135deg, #08111f 0%, #101a2a 48%, #07101c 100%);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+button, input, select { font: inherit; }
+a { color: inherit; text-decoration: none; }
+
+.page-shell { width: min(1440px, calc(100% - 32px)); margin: 0 auto; padding: 24px 0 48px; }
+.hero {
+  border: 1px solid var(--line);
+  border-radius: 32px;
+  padding: 24px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.12), rgba(255,255,255,0.04));
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  position: relative;
+}
+.hero:after {
+  content: "";
+  position: absolute;
+  width: 460px;
+  height: 460px;
+  border-radius: 50%;
+  background: rgba(85,214,190,0.08);
+  right: -140px;
+  bottom: -200px;
+  pointer-events: none;
+}
+.topbar { display: flex; align-items: center; gap: 14px; position: relative; z-index: 1; }
+.brand-mark {
+  width: 54px; height: 54px; border-radius: 18px;
+  display: grid; place-items: center;
+  font-weight: 900;
+  color: #06111c;
+  background: linear-gradient(135deg, var(--accent), #e7fff8);
+}
+.eyebrow { color: var(--accent); text-transform: uppercase; letter-spacing: 0.14em; font-size: 0.72rem; font-weight: 800; margin: 0 0 6px; }
+h1 { margin: 0; font-size: clamp(1.25rem, 2vw, 2rem); }
+h2 { margin: 0; font-size: clamp(1.35rem, 2.4vw, 2.35rem); line-height: 1.08; }
+p { line-height: 1.65; }
+.hero-grid { display: grid; grid-template-columns: 1.5fr 0.9fr; gap: 24px; align-items: end; margin-top: 58px; position: relative; z-index: 1; }
+.hero-copy p { color: var(--muted); max-width: 760px; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.btn {
+  border: 0;
+  border-radius: 999px;
+  padding: 12px 18px;
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--text);
+  background: var(--panel-strong);
+  border: 1px solid var(--line);
+  transition: transform .2s ease, background .2s ease, border .2s ease;
+}
+.btn:hover { transform: translateY(-1px); background: rgba(255,255,255,0.16); }
+.btn.primary { color: #06111c; background: var(--accent); border-color: transparent; }
+.btn.ghost { background: rgba(255,255,255,0.07); }
+.btn.danger { background: rgba(255,107,107,0.12); border-color: rgba(255,107,107,0.35); color: #ffdede; }
+.formula-card {
+  background: rgba(0,0,0,0.18);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+.formula { font-size: clamp(1.15rem, 2vw, 1.8rem); font-weight: 900; color: #fff; margin: 12px 0; }
+.muted { color: var(--muted); }
+.small { font-size: .9rem; }
+
+.main-layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; margin-top: 20px; align-items: start; }
+.panel {
+  background: rgba(255,255,255,0.075);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 22px;
+  backdrop-filter: blur(14px);
+}
+.selector-panel { margin-bottom: 20px; }
+.inline-heading { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.section-heading { margin-bottom: 18px; }
+.chip { padding: 8px 12px; border-radius: 999px; background: rgba(85,214,190,0.12); border: 1px solid rgba(85,214,190,0.3); color: #cafff5; font-weight: 800; white-space: nowrap; }
+.department-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.department-card {
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  padding: 18px;
+  background: rgba(0,0,0,0.16);
+  cursor: pointer;
+  transition: border .2s ease, background .2s ease, transform .2s ease;
+}
+.department-card:hover { transform: translateY(-2px); border-color: rgba(85,214,190,0.45); }
+.department-card.active { background: rgba(85,214,190,0.14); border-color: var(--accent); }
+.department-card h3 { margin: 0 0 8px; font-size: 1rem; }
+.department-meta { display: flex; flex-wrap: wrap; gap: 8px; color: var(--muted); font-size: .85rem; }
+.department-meta span { background: rgba(255,255,255,0.08); padding: 5px 8px; border-radius: 999px; }
+.tools-row { display: grid; grid-template-columns: 1fr auto auto; gap: 12px; align-items: end; margin-bottom: 14px; }
+.search-box span { display: block; color: var(--muted); font-size: .82rem; margin-bottom: 6px; }
+.search-box input, .grade-input, select {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 12px;
+  color: var(--text);
+  background: rgba(0,0,0,0.22);
+  outline: none;
+}
+.search-box input:focus, .grade-input:focus, select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(85,214,190,0.12); }
+.toggle-row { display: flex; gap: 8px; align-items: center; color: var(--muted); font-size: .9rem; white-space: nowrap; padding-bottom: 10px; }
+.toggle-row input { accent-color: var(--accent); }
+.notice { border: 1px solid rgba(122,167,255,0.25); background: rgba(122,167,255,0.10); color: #eaf1ff; border-radius: 16px; padding: 12px 14px; margin: 10px 0 18px; }
+.semester-container { display: grid; gap: 14px; }
+.semester-card { border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: rgba(0,0,0,0.16); }
+.semester-header { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 18px; cursor: pointer; }
+.semester-header h3 { margin: 0; font-size: 1.02rem; }
+.semester-header .sem-stats { display: flex; gap: 8px; flex-wrap: wrap; justify-content: end; color: var(--muted); font-size: .86rem; }
+.semester-body { padding: 0 18px 18px; display: none; }
+.semester-card.open .semester-body { display: block; }
+.course-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+.course-table th { text-align: left; color: var(--muted); font-size: .78rem; font-weight: 800; padding: 0 8px 4px; }
+.course-row { background: rgba(255,255,255,0.055); }
+.course-row td { padding: 8px; border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
+.course-row td:first-child { border-left: 1px solid rgba(255,255,255,0.06); border-radius: 14px 0 0 14px; }
+.course-row td:last-child { border-right: 1px solid rgba(255,255,255,0.06); border-radius: 0 14px 14px 0; }
+.course-code { font-weight: 900; color: #fff; white-space: nowrap; }
+.course-title { color: #d9e4f2; }
+.course-type { color: var(--muted); font-size: .82rem; }
+.credit-pill { display: inline-flex; justify-content: center; min-width: 52px; padding: 7px 9px; border-radius: 999px; background: rgba(85,214,190,0.12); color: #cafff5; font-weight: 900; }
+.grade-input { max-width: 90px; text-align: center; }
+.grade-select { min-width: 90px; }
+.points-cell { color: var(--muted); font-weight: 800; min-width: 72px; text-align: right; }
+.hidden-row { display: none; }
+
+.results-column { display: grid; gap: 20px; }
+.sticky-result { position: sticky; top: 16px; }
+.cgpa-display { display: grid; place-items: center; border-radius: 22px; background: linear-gradient(135deg, rgba(85,214,190,0.20), rgba(122,167,255,0.14)); padding: 30px 18px; border: 1px solid rgba(85,214,190,0.25); }
+.cgpa-display span { font-size: clamp(3rem, 7vw, 5.5rem); font-weight: 950; line-height: 1; }
+.cgpa-display small, .stats-grid small { color: var(--muted); font-weight: 700; }
+.stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 14px; }
+.stats-grid div { background: rgba(0,0,0,0.18); border: 1px solid var(--line); border-radius: 16px; padding: 12px; }
+.stats-grid span { display: block; font-size: 1.2rem; font-weight: 900; }
+.progress-block { margin-top: 16px; }
+.progress-label { display: flex; justify-content: space-between; color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+.progress-track { height: 12px; background: rgba(255,255,255,0.10); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--accent), var(--accent-2)); border-radius: inherit; transition: width .3s ease; }
+.semester-summary { margin-top: 16px; display: grid; gap: 8px; }
+.summary-row { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; color: var(--muted); font-size: .88rem; padding: 9px 0; border-bottom: 1px solid rgba(255,255,255,0.08); }
+.summary-row b { color: var(--text); }
+.grade-scale { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.grade-item { display: flex; align-items: center; justify-content: space-between; background: rgba(0,0,0,0.16); border: 1px solid var(--line); border-radius: 14px; padding: 9px 11px; }
+.grade-item strong { color: #fff; }
+.grade-item span { color: var(--muted); font-size: .85rem; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 20px; color: var(--muted); }
+.footer-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.file-label { display: inline-flex; }
+.invalid { border-color: var(--danger) !important; box-shadow: 0 0 0 3px rgba(255,107,107,0.12) !important; }
+
+@media (max-width: 1100px) {
+  .main-layout { grid-template-columns: 1fr; }
+  .sticky-result { position: static; }
+  .results-column { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 820px) {
+  .page-shell { width: min(100% - 20px, 1440px); padding-top: 10px; }
+  .hero-grid { grid-template-columns: 1fr; margin-top: 34px; }
+  .department-cards { grid-template-columns: 1fr; }
+  .tools-row { grid-template-columns: 1fr; align-items: stretch; }
+  .toggle-row { padding-bottom: 0; white-space: normal; }
+  .results-column { grid-template-columns: 1fr; }
+  .course-table, .course-table thead, .course-table tbody, .course-table th, .course-table td, .course-table tr { display: block; }
+  .course-table thead { display: none; }
+  .course-row { padding: 10px; border-radius: 16px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08); }
+  .course-row td { border: 0 !important; padding: 4px 0; }
+  .course-row td:last-child { text-align: left; }
+  .grade-input { max-width: none; }
+  .grade-select { width: 100%; }
+  .points-cell { text-align: left; }
+  .footer { flex-direction: column; align-items: flex-start; }
+}
+
+.mode-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 4px 0 18px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(0,0,0,0.16);
+}
+.mode-tab {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 10px 14px;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  font-weight: 900;
+}
+.mode-tab.active {
+  color: #06111c;
+  background: var(--accent);
+}
+.calculator-mode-panel.hidden { display: none; }
+.quick-panel { display: grid; gap: 14px; }
+.quick-actions { display: flex; justify-content: flex-end; }
+.semester-gpa-table-wrap { overflow-x: auto; }
+.semester-gpa-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+.semester-gpa-table th { text-align: left; color: var(--muted); font-size: .78rem; font-weight: 800; padding: 0 8px 4px; }
+.semester-gpa-table td { padding: 8px; background: rgba(255,255,255,0.055); border-top: 1px solid rgba(255,255,255,0.06); border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
+.semester-gpa-table td:first-child { border-left: 1px solid rgba(255,255,255,0.06); border-radius: 14px 0 0 14px; }
+.semester-gpa-table td:last-child { border-right: 1px solid rgba(255,255,255,0.06); border-radius: 0 14px 14px 0; }
+.semester-name-cell { font-weight: 900; color: #fff; min-width: 190px; }
+.semester-gpa-input, .semester-credit-input {
+  width: 120px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 11px 12px;
+  color: var(--text);
+  background: rgba(0,0,0,0.22);
+  outline: none;
+  text-align: center;
+}
+.semester-gpa-input:focus, .semester-credit-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(85,214,190,0.12); }
+.semester-weighted-points { color: var(--muted); font-weight: 900; text-align: right; min-width: 90px; }
+
+@media (max-width: 820px) {
+  .mode-tabs { border-radius: 18px; }
+  .mode-tab { flex: 1 1 100%; }
+  .quick-actions { justify-content: stretch; }
+  .quick-actions .btn { width: 100%; }
+  .semester-gpa-table, .semester-gpa-table thead, .semester-gpa-table tbody, .semester-gpa-table th, .semester-gpa-table td, .semester-gpa-table tr { display: block; }
+  .semester-gpa-table thead { display: none; }
+  .semester-gpa-table tr { padding: 10px; border-radius: 16px; margin-bottom: 10px; border: 1px solid rgba(255,255,255,0.08); background: rgba(255,255,255,0.055); }
+  .semester-gpa-table td { border: 0 !important; padding: 6px 0; background: transparent; }
+  .semester-gpa-table td::before { content: attr(data-label); display: block; color: var(--muted); font-size: .78rem; font-weight: 800; margin-bottom: 4px; }
+  .semester-gpa-input, .semester-credit-input { width: 100%; }
+  .semester-weighted-points { text-align: left; }
+}
+
+</style>
+</head>
+<body>
+  <div class="page-shell">
+    <header class="hero">
+      <nav class="topbar" aria-label="Top navigation">
+        <div class="brand-mark">CG</div>
+        <div>
+          <p class="eyebrow">Curriculum Based Calculator</p>
+          <h1>AAU / BSMRAAU CGPA Calculator</h1>
+        </div>
+      </nav>
+      <div class="hero-grid">
+        <section class="hero-copy">
+          <h2>Calculate CGPA using your department's official course credits.</h2>
+          <p>
+            Select your department and calculate in two ways: enter course-by-course grade points,
+            or enter only your semester GPA values to instantly get your overall CGPA.
+          </p>
+          <div class="hero-actions">
+            <a href="#calculator" class="btn primary">Start calculating</a>
+            <button id="demoFill" class="btn ghost" type="button">Fill demo grades</button>
+          </div>
+        </section>
+        <aside class="formula-card" aria-label="CGPA formula">
+          <p class="eyebrow">Formula used</p>
+          <div class="formula">CGPA = Σ(Credit × Grade Point) ÷ Σ(Credit)</div>
+          <p class="muted small">Course-wise and semester-wise calculators both use credit-weighted calculation.</p>
+        </aside>
+      </div>
+    </header>
+
+    <main id="calculator" class="main-layout">
+      <section class="panel selector-panel">
+        <div class="section-heading">
+          <p class="eyebrow">Step 1</p>
+          <h2>Select Department</h2>
+        </div>
+        <div id="departmentCards" class="department-cards" role="list"></div>
+      </section>
+
+      <section class="panel controls-panel">
+        <div class="section-heading inline-heading">
+          <div>
+            <p class="eyebrow">Step 2</p>
+            <h2 id="activeDepartmentName">Course Grade Inputs</h2>
+          </div>
+          <div class="chip" id="totalCreditChip">0 credits</div>
+        </div>
+
+        <div class="mode-tabs" role="tablist" aria-label="Calculation method">
+          <button id="courseModeTab" class="mode-tab active" type="button" role="tab" aria-selected="true">Course-wise CG / GP</button>
+          <button id="semesterModeTab" class="mode-tab" type="button" role="tab" aria-selected="false">Semester GPA to Overall CGPA</button>
+        </div>
+
+        <div id="courseWisePanel" class="calculator-mode-panel">
+          <div class="tools-row">
+            <label class="search-box">
+              <span>Search course</span>
+              <input id="courseSearch" type="search" placeholder="Example: Physics, AVE 4701, Elective" />
+            </label>
+            <label class="toggle-row">
+              <input id="excludeFailToggle" type="checkbox" checked />
+              <span>Exclude F / 0.00 from counted credits</span>
+            </label>
+            <button id="clearDepartment" class="btn danger" type="button">Clear course grades</button>
+          </div>
+
+          <div class="notice">
+            <strong>Course-wise mode:</strong> type grade points like <b>4.00</b>, <b>3.75</b>, <b>3.50</b>, etc. You can also pick a letter grade from the dropdown beside each course.
+          </div>
+
+          <div id="semesterContainer" class="semester-container"></div>
+        </div>
+
+        <div id="semesterWisePanel" class="calculator-mode-panel quick-panel hidden" aria-live="polite">
+          <div class="notice">
+            <strong>Semester GPA mode:</strong> enter your GPA for each completed semester. The calculator uses the official curriculum credit total for that semester. You can edit credits if your registered credits were different.
+          </div>
+          <div class="quick-actions">
+            <button id="clearSemesterGpas" class="btn danger" type="button">Clear semester GPAs</button>
+          </div>
+          <div class="semester-gpa-table-wrap">
+            <table class="semester-gpa-table">
+              <thead>
+                <tr>
+                  <th>Semester</th>
+                  <th>Curriculum credits</th>
+                  <th>Your semester GPA</th>
+                  <th>Credits to count</th>
+                  <th>Weighted points</th>
+                </tr>
+              </thead>
+              <tbody id="semesterGpaInputs"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <aside class="results-column">
+        <section class="panel result-panel sticky-result">
+          <div class="section-heading">
+            <p class="eyebrow">Live Result</p>
+            <h2>CGPA Summary</h2>
+          </div>
+          <div class="cgpa-display">
+            <span id="cgpaValue">0.00</span>
+            <small id="resultLabel">Current CGPA</small>
+          </div>
+          <div class="stats-grid">
+            <div>
+              <span id="creditsCounted">0.00</span>
+              <small>Credits counted</small>
+            </div>
+            <div>
+              <span id="pointsEarned">0.00</span>
+              <small>Weighted points</small>
+            </div>
+            <div>
+              <span id="completedCourses">0</span>
+              <small id="completedLabel">Courses entered</small>
+            </div>
+            <div>
+              <span id="statusText">-</span>
+              <small>Status</small>
+            </div>
+          </div>
+          <div class="progress-block">
+            <div class="progress-label"><span>Credit progress</span><span id="progressText">0%</span></div>
+            <div class="progress-track"><div id="creditProgress" class="progress-fill"></div></div>
+          </div>
+          <div id="semesterSummary" class="semester-summary"></div>
+        </section>
+
+        <section class="panel scale-panel">
+          <div class="section-heading">
+            <p class="eyebrow">Reference</p>
+            <h2>Grade Scale</h2>
+          </div>
+          <div id="gradeScale" class="grade-scale"></div>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="footer">
+      <p>Built as a static website. It runs offline and stores grades only in the browser local storage.</p>
+      <div class="footer-actions">
+        <button id="exportData" class="btn ghost" type="button">Export my grades</button>
+        <label class="btn ghost file-label">
+          Import grades
+          <input id="importData" type="file" accept="application/json" hidden />
+        </label>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+const GRADE_SCALE = [
+  { score: "80% and above", grade: "A+", point: 4.00 },
+  { score: "75% to below 80%", grade: "A", point: 3.75 },
+  { score: "70% to below 75%", grade: "A-", point: 3.50 },
+  { score: "65% to below 70%", grade: "B+", point: 3.25 },
+  { score: "60% to below 65%", grade: "B", point: 3.00 },
+  { score: "55% to below 60%", grade: "B-", point: 2.75 },
+  { score: "50% to below 55%", grade: "C+", point: 2.50 },
+  { score: "45% to below 50%", grade: "C", point: 2.25 },
+  { score: "40% to below 45%", grade: "D", point: 2.00 },
+  { score: "Below 40%", grade: "F", point: 0.00 }
+];
+
+const COURSES = {
+  ame_avionics: {
+    id: "ame_avionics",
+    name: "B.Sc. in Aircraft Maintenance Engineering (Avionics)",
+    shortName: "AME Avionics",
+    university: "Aviation and Aerospace University (AAU)",
+    totalCredits: 161.50,
+    minCgpa: 2.25,
+    note: "Course schedule total: 161.50 credits. Includes CAAB/EASA module courses, electives, industrial training, and FYRDP.",
+    semesters: [
+      { name: "Semester 1", courses: [
+        c("AVO 4101", "Introduction to Aircraft Maintenance Engineering", "Theory", 2.00),
+        c("CSE 4101", "Introduction to Computer Applications and Programming", "Theory", 3.00),
+        c("HUM 4101", "Communicative English", "Theory", 3.00),
+        c("MATH 4101", "Mathematics-I (Arithmetic, Algebra, Geometry, Vector, Matrices)", "Theory", 4.00),
+        c("CHEM 4101", "Chemistry", "Theory", 3.00),
+        c("CSE 4102", "Introduction to Computer Applications and Programming (Sessional)", "Sessional", 1.50),
+        c("HUM 4102", "Communicative English Sessional", "Sessional", 1.50),
+        c("CHEM 4102", "Chemistry Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Semester 2", courses: [
+        c("MATH 4201", "Mathematics II (Differential and Integral Calculus, ODE and PDE)", "Theory", 4.00),
+        c("PHY 4201", "Physics", "Theory", 3.00),
+        c("AVO 4201", "Electrical Fundamentals-I (AC & DC)", "Theory", 4.00),
+        c("HUM 4201", "History of the Emergence of Independent Bangladesh", "Theory", 2.00),
+        c("HUM 4203", "Accounting and Economics", "Theory", 3.00),
+        c("AVO 4202", "Electrical Fundamentals-I Sessional", "Sessional", 1.50),
+        c("PHY 4202", "Physics Sessional", "Sessional", 1.50),
+        c("ARO 4290", "Aircraft Maintenance Engineering Drawing Sessional", "Sessional", 0.75)
+      ]},
+      { name: "Semester 3", courses: [
+        c("MATH 4301", "Mathematics III (Laplace, Fourier Series, Complex Variables and Statistics)", "Theory", 4.00),
+        c("AVO 4301", "Electrical Fundamental-II (Machines)", "Theory", 3.00),
+        c("AVO 4303", "Electronics Fundamentals-I", "Theory", 3.00),
+        c("AVO 4305", "Digital Technique and Instruments I", "Theory", 3.00),
+        c("ARO 4391", "Materials and Hardware-I", "Theory", 3.00),
+        c("AVO 4302", "Electrical Fundamental-II (Machines) Sessional", "Sessional", 1.50),
+        c("AVO 4304", "Electronics Fundamentals-I Sessional", "Sessional", 1.50),
+        c("AVO 4306", "Digital Technique Instruments Sessional I", "Sessional", 1.50),
+        c("ARO 4392", "Materials and Hardware-I Sessional", "Sessional", 0.75)
+      ]},
+      { name: "Semester 4", courses: [
+        c("AVO 4401", "Digital Technique and Instruments II", "Theory", 3.00),
+        c("AVO 4403", "Electronics Fundamentals-II", "Theory", 3.00),
+        c("ARO 4491", "Basic Aerodynamics", "Theory", 3.00),
+        c("ARO 4493", "Materials and Hardware-II", "Theory", 3.00),
+        c("ARO 4495", "Maintenance Practices-I", "Theory", 3.00),
+        c("AVO 4402", "Electronics Fundamentals II Sessional", "Sessional", 1.50),
+        c("AVO 4404", "Digital Technique Instruments Sessional II", "Sessional", 1.50),
+        c("ARO 4492", "Aerodynamics Sessional", "Sessional", 1.50),
+        c("ARO 4494", "Materials and Hardware-II Sessional", "Sessional", 0.75),
+        c("ARO 4496", "Maintenance Practices Sessional I", "Sessional", 0.75)
+      ]},
+      { name: "Semester 5", courses: [
+        c("AVO 4501", "Digital Technique and Instruments III (Computer, Microprocessor and Microcontroller)", "Theory", 3.00),
+        c("AVO 4503", "Aircraft Electro-Hydraulic Systems", "Theory", 3.00),
+        c("AVO 4505", "Aircraft Communication Systems", "Theory", 4.00),
+        c("AVO 4507", "Aircraft Instrument Systems I", "Theory", 3.00),
+        c("ARO 4595", "Maintenance Practices-II", "Theory", 2.00),
+        c("AVO 4502", "Digital Technique and Instruments III Sessional", "Sessional", 1.50),
+        c("AVO 4504", "Aircraft Electro-Hydraulic Systems Sessional", "Sessional", 0.75),
+        c("AVO 4506", "Aircraft Communication Systems Sessional", "Sessional", 1.50),
+        c("AVO 4508", "Aircraft Instrument Systems I Sessional", "Sessional", 1.50),
+        c("ARO 4596", "Maintenance Practices Sessional II", "Sessional", 0.75),
+        c("AVO 4500", "Industrial Training-I on Dead and Live Aircraft", "Training", 0.50)
+      ]},
+      { name: "Semester 6", courses: [
+        c("AVO 4601", "Aircraft Propulsion", "Theory", 4.00),
+        c("AVO 4603", "Aircraft Modern Electronic Systems", "Theory", 3.00),
+        c("AVO 4605", "Aircraft Navigation Systems", "Theory", 3.00),
+        c("AVO 4607", "Aircraft Instrument Systems II", "Theory", 3.00),
+        c("ARO 4691", "Theory of Flight, Aircraft Structures, and Furnishing", "Theory", 3.00),
+        c("AVO 4602", "Aircraft Propulsion Sessional", "Sessional", 1.50),
+        c("AVO 4604", "Aircraft Modern Electronic Systems Sessional", "Sessional", 0.75),
+        c("AVO 4606", "Aircraft Navigation Systems Sessional", "Sessional", 1.50),
+        c("AVO 4608", "Aircraft Instrument Systems II Sessional", "Sessional", 0.75),
+        c("ARO 4692", "Theory of Flight, Aircraft Structures, and Furnishing Sessional", "Sessional", 0.75),
+        c("AVO 4600", "Industrial Training-II on Dead and Live Aircraft", "Training", 0.50)
+      ]},
+      { name: "Semester 7", courses: [
+        c("AVO 4701", "Automatic Flight Control", "Theory", 3.00),
+        c("AVO 4703", "Aviation Legislation I", "Theory", 4.00),
+        c("AVO 4705", "Human Factors", "Theory", 3.00),
+        c("AVO 4707", "Aircraft Environment Control Systems", "Theory", 3.00),
+        c("AVO 47XX", "Elective I (Theory)", "Elective", 3.00),
+        c("AVO 4702", "Automatic Flight Control Sessional", "Sessional", 0.75),
+        c("AVO 4708", "Aircraft Environment Control Systems Sessional", "Sessional", 0.75),
+        c("AVO 47XX-L", "Elective I Sessional", "Elective Sessional", 0.75),
+        c("AVO 4700-1", "Final Year Research and Design Project (FYRDP) - Part I", "FYRDP", 3.00)
+      ]},
+      { name: "Semester 8", courses: [
+        c("AVO 4801", "Aircraft Maintenance Management", "Theory", 2.00),
+        c("AVO 4803", "Aviation Legislation II", "Theory", 4.00),
+        c("HUM 4803", "Engineering Ethics and Professionalism", "Theory", 2.00),
+        c("AVO 48XX", "Elective II (Theory)", "Elective", 3.00),
+        c("AVO 48XX-L", "Elective II Sessional", "Elective Sessional", 1.50),
+        c("AVO 4700-2", "Final Year Research and Design Project (FYRDP) - Part II", "FYRDP", 3.00)
+      ]}
+    ]
+  },
+  ame_aerospace: {
+    id: "ame_aerospace",
+    name: "B.Sc. in Aircraft Maintenance Engineering (Aerospace)",
+    shortName: "AME Aerospace",
+    university: "Aviation and Aerospace University (AAU)",
+    totalCredits: 164.00,
+    minCgpa: 2.20,
+    note: "Course schedule total: 164.00 credits. Includes EASA/CAAB modules, two industrial trainings, electives, and FYDP.",
+    semesters: [
+      { name: "Semester 1", courses: [
+        c("HUM 4101", "Communicative English", "Theory", 3.00),
+        c("MATH 4101", "Mathematics-I (Arithmetic, Algebra, Geometry, Vector, and Matrices)", "Theory", 4.00),
+        c("CHEM 4101", "Chemistry", "Theory", 3.00),
+        c("ARO 4101", "Introduction to Aircraft Maintenance Engineering", "Theory", 2.00),
+        c("CSE 4101", "Introduction to Computer Applications and Programming", "Theory", 3.00),
+        c("HUM 4102", "Communicative English Skills Lab", "Sessional", 1.50),
+        c("CHEM 4102", "Chemistry Sessional", "Sessional", 1.50),
+        c("CSE 4102", "Introduction to Computer Applications and Programming (Sessional)", "Sessional", 1.50),
+        c("ARO 4102", "Engineering Drawing", "Sessional", 1.50)
+      ]},
+      { name: "Semester 2", courses: [
+        c("MATH 4201", "Mathematics II (Differential and Integral Calculus, ODE and PDE)", "Theory", 4.00),
+        c("PHY 4201", "Physics", "Theory", 3.00),
+        c("AVO 4291", "Electrical Fundamentals-1 (DC and AC Circuits)", "Theory", 4.00),
+        c("AVO 4293", "Electronics Fundamentals", "Theory", 3.00),
+        c("HUM 4211", "Accounting and Economics", "Theory", 3.00),
+        c("AVO 4292", "Electrical Fundamental-I Sessional", "Sessional", 1.50),
+        c("PHY 4202", "Physics Sessional", "Sessional", 1.50),
+        c("AVO 4294", "Electronics Fundamentals Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Semester 3", courses: [
+        c("MATH 4301", "Mathematics III (Laplace, Fourier Series, Complex Variables and Statistics)", "Theory", 4.00),
+        c("ARO 4301", "Fluid Mechanics", "Theory", 3.00),
+        c("AVO 4391", "Electrical Fundamentals II (Electrical Machines)", "Theory", 3.00),
+        c("ARO 4307", "Materials & Hardware-I (Ferrous and Non-Ferrous Metal, Composite, and Corrosion)", "Theory", 4.00),
+        c("AVO 4393", "Digital Technique I (Electronic Instrument System)", "Theory", 3.00),
+        c("ARO 4302", "Fluid Mechanics Sessional", "Sessional", 0.75),
+        c("AVO 4394", "Digital Technique-I Sessional", "Sessional", 1.00),
+        c("AVO 4392", "Electrical Fundamental-II (Electrical Machines) Sessional", "Sessional", 1.50),
+        c("ARO 4308", "Materials & Hardware-I Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Semester 4", courses: [
+        c("AVO 4493", "Digital Technique II (Electronic Instrument System)", "Theory", 3.00),
+        c("ARO 4411", "Basic Aerodynamics", "Theory", 3.00),
+        c("ARO 4403", "Thermodynamics", "Theory", 3.00),
+        c("ARO 4405", "Maintenance Practices I (Workshop Practices)", "Theory", 4.00),
+        c("ARO 4407", "Materials & Hardware-II (Hardware, Transmission, and Cables)", "Theory", 4.00),
+        c("AVO 4494", "Digital Technique-II Sessional", "Sessional", 1.00),
+        c("ARO 4406", "Maintenance Practices I Sessional", "Sessional", 1.50),
+        c("ARO 4408", "Materials & Hardware-II Sessional", "Sessional", 1.00),
+        c("ARO 4404", "Thermodynamics Sessional", "Sessional", 0.75),
+        c("ARO 4412", "Aerodynamics Sessional", "Sessional", 0.75)
+      ]},
+      { name: "Semester 5", courses: [
+        c("ARO 4501", "Maintenance Practices II (Assembly, Disassembly, Inspection, Repair and Maintenance)", "Theory", 4.00),
+        c("ARO 4503", "Aircraft Systems-I", "Theory", 3.00),
+        c("ARO 4505", "Aircraft Structure", "Theory", 4.00),
+        c("AVO 4591", "Avionics System", "Theory", 4.00),
+        c("ARO 4502", "Maintenance Practices II Sessional", "Sessional", 1.50),
+        c("ARO 4504", "Aircraft Systems Sessional-I", "Sessional", 1.00),
+        c("ARO 4506", "Aircraft Structure Sessional", "Sessional", 1.50),
+        c("AVO 4592", "Avionics System Sessional", "Sessional", 1.00),
+        c("ARO 4500", "Industrial Training-I on Dead & Live Aircraft", "Training", 0.50)
+      ]},
+      { name: "Semester 6", courses: [
+        c("ARO 4603", "Gas Turbine Engine-I (Fundamentals)", "Theory", 3.00),
+        c("ARO 4605", "Fluid Power and Systems", "Theory", 3.00),
+        c("ARO 4609", "Aircraft Systems-II", "Theory", 3.00),
+        c("ARO 4611", "Turbine Aeroplane Aerodynamics", "Theory", 3.00),
+        c("AVO 4691", "Modern Avionics System", "Theory", 3.00),
+        c("ARO 4604", "Gas Turbine Engine-I (Fundamentals) Sessional", "Sessional", 1.00),
+        c("ARO 4606", "Fluid Power and Systems Sessional", "Sessional", 1.50),
+        c("ARO 4610", "Aircraft Systems Sessional-II", "Sessional", 1.00),
+        c("ARO 4612", "Turbine Aeroplane Aerodynamics Sessional", "Sessional", 0.75),
+        c("AVO 4692", "Modern Avionics System Sessional", "Sessional", 1.00),
+        c("ARO 4600", "Industrial Training-II on Dead & Live Aircraft", "Training", 0.50)
+      ]},
+      { name: "Semester 7", courses: [
+        c("ARO 4701", "Human Factors", "Theory", 3.00),
+        c("ARO 4705", "Gas Turbine Engine-II (Engine Systems and Lubrication)", "Theory", 3.00),
+        c("ARO 4709", "Aviation Legislation-I", "Theory", 4.00),
+        c("ARO 4711", "Propeller Theory", "Theory", 4.00),
+        c("ARO 47XX", "Elective I", "Elective", 3.00),
+        c("ARO 4700-1", "Thesis and FYDP - Part I", "FYDP", 3.00),
+        c("ARO 4706", "Gas Turbine Engine-II Sessional", "Sessional", 1.00),
+        c("ARO 4712", "Propeller Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Semester 8", courses: [
+        c("HUM 4801", "Engineering Ethics & Professionalism", "Theory", 2.00),
+        c("ARO 4809", "Aviation Legislation-II", "Theory", 4.00),
+        c("HUM 4803", "History of the Emergence of Independent Bangladesh", "Theory", 2.00),
+        c("ARO 48XX", "Elective II", "Elective", 3.00),
+        c("ARO 4700-2", "Thesis and FYDP - Part II", "FYDP", 3.00)
+      ]}
+    ]
+  },
+  avionics_engineering: {
+    id: "avionics_engineering",
+    name: "B.Sc. in Avionics Engineering",
+    shortName: "Avionics Engineering",
+    university: "BSMRAAU",
+    totalCredits: 160.00,
+    minCgpa: 2.20,
+    note: "Detailed semester plan total: 160 credits. The same document also states 154 credits as minimum requirement; this calculator follows the semester-wise 160-credit plan.",
+    semesters: [
+      { name: "First Year, First Semester", courses: [
+        c("PHY 4101", "Physics", "Theory", 3.00),
+        c("AVE 4101", "Electrical Circuits Analysis I", "Theory", 3.00),
+        c("MAT 4101", "Differential and Integral Calculus", "Theory", 3.00),
+        c("ASE 4101", "Introduction to Aeronautical Engineering", "Theory", 3.00),
+        c("HUM 4101", "Communicative English", "Theory", 3.00),
+        c("PHY 4102", "Physics Sessional", "Sessional", 1.50),
+        c("AVE 4102", "Electrical Circuits Analysis I Sessional", "Sessional", 1.50),
+        c("ASE 4102", "Aeronautical Engineering Drawing", "Sessional", 1.50),
+        c("HUM 4102", "Communicative English Sessional (Technical Report Writing)", "Sessional", 0.75)
+      ]},
+      { name: "First Year, Second Semester", courses: [
+        c("AVE 4201", "Electrical Circuits Analysis II", "Theory", 3.00),
+        c("CHM 4201", "Chemistry", "Theory", 3.00),
+        c("MAT 4203", "Ordinary and Partial Differential Equations", "Theory", 3.00),
+        c("CSE 4201", "Computer Programming and Application", "Theory", 3.00),
+        c("HUM 4203", "Bangladesh Studies and Sociology", "Theory", 3.00),
+        c("AVE 4202", "Electrical Circuits Analysis II Sessional", "Sessional", 0.75),
+        c("CHM 4202", "Chemistry Sessional", "Sessional", 0.75),
+        c("ASE 4202", "Workshop Technology Sessional", "Sessional", 1.50),
+        c("CSE 4202", "Computer Programming and Application Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Second Year, First Semester", courses: [
+        c("AVE 4301", "Electronic Circuit I", "Theory", 3.00),
+        c("ASE 4341", "Thermodynamics", "Theory", 3.00),
+        c("ASE 4353", "Engineering Mechanics (Statics & Dynamics)", "Theory", 4.00),
+        c("MAT 4305", "Linear Algebra, Coordinate Geometry and Complex Variables", "Theory", 3.00),
+        c("CSE 4305", "Data Structures and Algorithm", "Theory", 3.00),
+        c("AVE 4302", "Electronic Circuit I Sessional", "Sessional", 1.50),
+        c("ASE 4342", "Thermodynamics Sessional", "Sessional", 0.75),
+        c("CSE 4306", "Data Structures and Algorithm Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Second Year, Second Semester", courses: [
+        c("AVE 4401", "Electronic Circuits II", "Theory", 3.00),
+        c("AVE 4403", "Electric Machines and Drives", "Theory", 3.00),
+        c("MAT 4407", "Fourier and Laplace Transform", "Theory", 3.00),
+        c("AVE 4405", "Digital Logic and Computer Design", "Theory", 3.00),
+        c("HUM 4413", "Engineering Economics", "Theory", 3.00),
+        c("AVE 4402", "Electronic Circuits II Sessional", "Sessional", 1.50),
+        c("AVE 4404", "Electric Machines and Drives Sessional", "Sessional", 1.50),
+        c("AVE 4406", "Digital Logic and Computer Design Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Third Year, First Semester", courses: [
+        c("AVE 4501", "Signals and Systems", "Theory", 3.00),
+        c("AVE 4503", "Microprocessor and Microcontroller Systems", "Theory", 3.00),
+        c("AVE 4505", "Electromagnetic Field Theory", "Theory", 3.00),
+        c("ASE 4513", "Aerodynamics", "Theory", 3.00),
+        c("MAT 4509", "Probability & Statistics", "Theory", 3.00),
+        c("AVE 4502", "Signals and Systems Sessional", "Sessional", 0.75),
+        c("AVE 4504", "Microprocessor and Microcontroller Systems Sessional", "Sessional", 0.75),
+        c("AVE 4510", "Modelling & Simulation Sessional", "Sessional", 1.50),
+        c("ASE 4514", "Aerodynamics Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Third Year, Second Semester", courses: [
+        c("AVE 4601", "Communication Systems", "Theory", 3.00),
+        c("AVE 4603", "Real Time Embedded Systems", "Theory", 3.00),
+        c("AVE 4605", "Microwave and Antennas", "Theory", 3.00),
+        c("AVE 4607", "Numerical Methods", "Theory", 3.00),
+        c("AVE 4609", "Control Systems", "Theory", 3.00),
+        c("AVE 4600", "Industrial Training", "Training", 1.00),
+        c("AVE 4602", "Communication Systems Sessional", "Sessional", 1.50),
+        c("AVE 4604", "Real Time Embedded Systems Sessional", "Sessional", 0.75),
+        c("AVE 4608", "Numerical Methods Sessional", "Sessional", 0.75),
+        c("AVE 4610", "Control Systems Sessional", "Sessional", 0.75)
+      ]},
+      { name: "Fourth Year, First Semester", courses: [
+        c("AVE 4701", "Digital Signal Processing", "Theory", 3.00),
+        c("AVE 4703", "Aircraft Electrical, Instrument and Autopilot Systems", "Theory", 3.00),
+        c("AVE 4705", "Avionics System Design", "Theory", 3.00),
+        c("AVE 4707", "Engineering Ethics & Professionalism", "Theory", 2.00),
+        c("AVE 47XX", "Elective I", "Elective", 3.00),
+        c("AVE 4702", "Digital Signal Processing Sessional", "Sessional", 0.75),
+        c("AVE 4704", "Aircraft Electrical, Instrument and Autopilot Systems Sessional", "Sessional", 1.50),
+        c("AVE 4706", "Avionics System Design Sessional", "Sessional", 0.75),
+        c("AVE 4700-1", "Final Year Research and Design Project (FYRDP) - Part I", "FYRDP", 4.50)
+      ]},
+      { name: "Fourth Year, Second Semester", courses: [
+        c("AVE 4801", "Radar System Engineering", "Theory", 3.00),
+        c("AVE 4803", "Aircraft Communication, Navigation & Surveillance System", "Theory", 3.00),
+        c("ASE 4807", "Industrial & Business Management", "Theory", 3.00),
+        c("AVE 48XX", "Elective II", "Elective", 3.00),
+        c("AVE 4802", "Radar System Engineering Sessional", "Sessional", 1.50),
+        c("AVE 4804", "Aircraft Communication, Navigation & Surveillance System Sessional", "Sessional", 1.50),
+        c("AVE 48XX-L", "Elective II Sessional", "Elective Sessional", 0.75),
+        c("AVE 4700-2", "Final Year Research and Design Project (FYRDP) - Part II", "FYRDP", 4.50)
+      ]}
+    ]
+  },
+  aerospace_engineering: {
+    id: "aerospace_engineering",
+    name: "B.Sc. in Aerospace Engineering",
+    shortName: "Aerospace Engineering",
+    university: "BSMRAAU",
+    totalCredits: 160.00,
+    minCgpa: 2.20,
+    note: "Course schedule total: 160 credits. Includes industrial training, optional courses, FYDP and thesis.",
+    semesters: [
+      { name: "Semester 1", courses: [
+        c("ASE 4101", "Introduction to Aeronautical Engineering", "Theory", 3.00),
+        c("MAT 4101", "Differential Calculus and Integral Calculus", "Theory", 3.00),
+        c("PHY 4101", "Physics-I (Mechanics, Waves and Thermal Physics)", "Theory", 3.00),
+        c("CHM 4101", "Chemistry of Engineering Materials", "Theory", 3.00),
+        c("EEE 4191", "Electrical Circuit Analysis", "Theory", 3.00),
+        c("ASE 4102", "Aeronautical Engineering Drawing-I", "Sessional", 1.50),
+        c("CHM 4102", "Chemistry Sessional", "Sessional", 1.50),
+        c("EEE 4192", "Electrical Circuit Analysis Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Semester 2", courses: [
+        c("HUM 4201", "Communicative English", "Theory", 3.00),
+        c("HUM 4203", "Bangladesh Studies and Society", "Theory", 3.00),
+        c("MAT 4203", "Ordinary and Partial Differential Equations", "Theory", 3.00),
+        c("PHY 4201", "Physics II (Properties of Matter, Electricity, Magnetism and Modern Physics)", "Theory", 3.00),
+        c("CSE 4291", "Computer Programming and Application", "Theory", 3.00),
+        c("ASE 4202", "Workshop Technology Sessional", "Sessional", 1.50),
+        c("HUM 4202", "Communicative English Sessional", "Sessional", 0.75),
+        c("PHY 4202", "Physics Sessional", "Sessional", 1.50),
+        c("CSE 4292", "Computer Programming and Application Sessional", "Sessional", 1.50)
+      ]},
+      { name: "Semester 3", courses: [
+        c("ASE 4341", "Thermodynamics", "Theory", 3.00),
+        c("ASE 4353", "Engineering Mechanics (Statics and Dynamics)", "Theory", 4.00),
+        c("HUM 4313", "Engineering Economics and Ethics", "Theory", 3.00),
+        c("MAT 4307", "Linear Algebra, Coordinate Geometry and Complex Variable", "Theory", 3.00),
+        c("EEE 4391", "Electrical and Electronics Technology", "Theory", 3.00),
+        c("ASE 4342", "Thermodynamics Sessional", "Sessional", 0.75),
+        c("ASE 4304", "Aeronautical Engineering Drawing II", "Sessional", 1.50),
+        c("EEE 4392", "Electrical and Electronics Technology Sessional", "Sessional", 0.75)
+      ]},
+      { name: "Semester 4", courses: [
+        c("ASE 4405", "Numerical Methods in Engineering", "Theory", 3.00),
+        c("ASE 4411", "Fundamentals of Fluid Mechanics", "Theory", 3.00),
+        c("ASE 4421", "Mechanics of Material", "Theory", 3.00),
+        c("ASE 4455", "Aerospace Materials", "Theory", 3.00),
+        c("MAT 4409", "Fourier and Laplace Transform", "Theory", 3.00),
+        c("ASE 4406", "Numerical Methods in Engineering Sessional", "Sessional", 1.50),
+        c("ASE 4412", "Fundamentals of Fluid Mechanics Sessional", "Sessional", 0.75),
+        c("ASE 4422", "Mechanics of Material Sessional", "Sessional", 1.50),
+        c("ASE 4456", "Aerospace Materials Sessional", "Sessional", 0.75)
+      ]},
+      { name: "Semester 5", courses: [
+        c("ASE 4513", "Aerodynamics", "Theory", 3.00),
+        c("ASE 4557", "Aerospace Vehicle Dynamics and Control", "Theory", 3.00),
+        c("ASE 4533", "Aerospace Vehicle Structure", "Theory", 3.00),
+        c("ASE 4543", "Heat Transfer", "Theory", 3.00),
+        c("ASE 4551", "Aircraft Systems", "Theory", 3.00),
+        c("ASE 4514", "Aerodynamics Sessional", "Sessional", 1.50),
+        c("ASE 4534", "Aerospace Vehicle Structure Sessional", "Sessional", 1.50),
+        c("ASE 4544", "Heat Transfer Sessional", "Sessional", 1.50),
+        c("ASE 4552", "Aircraft Systems Sessional", "Sessional", 0.75)
+      ]},
+      { name: "Semester 6", courses: [
+        c("ASE 4629", "Machine Design", "Theory", 3.00),
+        c("ASE 4645", "Aerospace Propulsion", "Theory", 3.00),
+        c("ASE 4653", "Aerospace Vehicle Performance", "Theory", 3.00),
+        c("MAT 4601", "Probability and Statistics", "Theory", 3.00),
+        c("AVE 4639", "Control System Engineering", "Theory", 3.00),
+        c("ASE 4630", "Machine Design Sessional", "Sessional", 0.75),
+        c("ASE 4646", "Aerospace Propulsion Sessional", "Sessional", 1.50),
+        c("ASE 4600", "Industrial Training", "Training", 1.50)
+      ]},
+      { name: "Semester 7", courses: [
+        c("ASE 4715", "Computational Fluid Dynamics", "Theory", 3.00),
+        c("ASE 4733", "Aero-elasticity and Structural Vibration", "Theory", 3.00),
+        c("ASE 4773", "Aircraft Design", "Theory", 3.00),
+        c("AVE 4709", "Aircraft Instruments and Measurement Systems", "Theory", 3.00),
+        c("OPT I", "Optional I (Selected from prescribed optional subjects)", "Optional", 3.00),
+        c("ASE 4774", "Aircraft Design Sessional", "Sessional", 1.50),
+        c("AVE 4710", "Aircraft Instruments and Measurement Systems Sessional", "Sessional", 0.75),
+        c("ASE 4700-1", "Final Year Design Project (FYDP) and Thesis - Part I", "FYDP", 4.50)
+      ]},
+      { name: "Semester 8", courses: [
+        c("ASE 4815", "High Speed Aerodynamics", "Theory", 3.00),
+        c("ASE 4807", "Industrial and Business Management", "Theory", 3.00),
+        c("ASE 4877", "Space System and Launch Vehicle Design", "Theory", 3.00),
+        c("OPT II", "Optional II (Selected from prescribed optional subjects)", "Optional", 3.00),
+        c("OPT III", "Optional III (Selected from prescribed optional subjects)", "Optional", 3.00),
+        c("ASE 4878", "Space System and Launch Vehicle Design Sessional", "Sessional", 1.50),
+        c("ASE 4700-2", "Final Year Design Project (FYDP) and Thesis - Part II", "FYDP", 4.50)
+      ]}
+    ]
+  }
+};
+
+function c(code, title, type, credits) {
+  return { code, title, type, credits };
+}
+
+const state = {
+  activeDept: localStorage.getItem("activeDept") || "ame_avionics",
+  excludeFail: localStorage.getItem("excludeFail") !== "false",
+  search: "",
+  mode: localStorage.getItem("calcMode") || "course"
+};
+
+const $ = (id) => document.getElementById(id);
+
+function storageKey(deptId) {
+  return `cgpa_grades_${deptId}`;
+}
+
+function semesterStorageKey(deptId) {
+  return `cgpa_semester_gpas_${deptId}`;
+}
+
+function getSavedSemesterGpas(deptId = state.activeDept) {
+  try {
+    return JSON.parse(localStorage.getItem(semesterStorageKey(deptId))) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSemesterGpa(semesterIndex) {
+  const dept = COURSES[state.activeDept];
+  const defaultCredits = sumCredits(dept.semesters[semesterIndex].courses).toFixed(2);
+  const gpaInput = document.querySelector(`.semester-gpa-input[data-semester-index="${semesterIndex}"]`);
+  const creditInput = document.querySelector(`.semester-credit-input[data-semester-index="${semesterIndex}"]`);
+  const gpa = gpaInput ? gpaInput.value.trim() : "";
+  const credits = creditInput ? creditInput.value.trim() : defaultCredits;
+  const data = getSavedSemesterGpas();
+  if (gpa === "" && credits === defaultCredits) {
+    delete data[semesterIndex];
+  } else {
+    data[semesterIndex] = { gpa, credits };
+  }
+  localStorage.setItem(semesterStorageKey(state.activeDept), JSON.stringify(data));
+}
+
+function getSavedGrades(deptId = state.activeDept) {
+  try {
+    return JSON.parse(localStorage.getItem(storageKey(deptId))) || {};
+  } catch {
+    return {};
+  }
+}
+
+function saveGrade(courseId, value) {
+  const grades = getSavedGrades();
+  if (value === "") delete grades[courseId];
+  else grades[courseId] = value;
+  localStorage.setItem(storageKey(state.activeDept), JSON.stringify(grades));
+}
+
+function getCourseId(semesterIndex, course) {
+  return `${semesterIndex}_${course.code}`.replace(/\s+/g, "_");
+}
+
+function init() {
+  renderDepartmentCards();
+  renderGradeScale();
+  $("excludeFailToggle").checked = state.excludeFail;
+  $("courseModeTab").addEventListener("click", () => setMode("course"));
+  $("semesterModeTab").addEventListener("click", () => setMode("semester"));
+  $("excludeFailToggle").addEventListener("change", (e) => {
+    state.excludeFail = e.target.checked;
+    localStorage.setItem("excludeFail", String(state.excludeFail));
+    calculateActive();
+  });
+  $("courseSearch").addEventListener("input", (e) => {
+    state.search = e.target.value.trim().toLowerCase();
+    filterRows();
+  });
+  $("clearDepartment").addEventListener("click", clearDepartmentGrades);
+  $("clearSemesterGpas").addEventListener("click", clearSemesterGpas);
+  $("demoFill").addEventListener("click", fillDemoGrades);
+  $("exportData").addEventListener("click", exportData);
+  $("importData").addEventListener("change", importData);
+  renderDepartment();
+}
+
+function renderDepartmentCards() {
+  const wrap = $("departmentCards");
+  wrap.innerHTML = Object.values(COURSES).map((dept) => `
+    <article class="department-card ${dept.id === state.activeDept ? "active" : ""}" data-dept="${dept.id}" role="listitem" tabindex="0">
+      <h3>${dept.name}</h3>
+      <div class="department-meta">
+        <span>${dept.university}</span>
+        <span>${dept.totalCredits.toFixed(2)} credits</span>
+        <span>Min CGPA ${dept.minCgpa.toFixed(2)}</span>
+      </div>
+    </article>
+  `).join("");
+  wrap.querySelectorAll(".department-card").forEach(card => {
+    const setActive = () => {
+      state.activeDept = card.dataset.dept;
+      localStorage.setItem("activeDept", state.activeDept);
+      renderDepartmentCards();
+      renderDepartment();
+    };
+    card.addEventListener("click", setActive);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        setActive();
+      }
+    });
+  });
+}
+
+function setMode(mode) {
+  state.mode = mode;
+  localStorage.setItem("calcMode", mode);
+  applyMode();
+  calculateActive();
+}
+
+function applyMode() {
+  const courseMode = state.mode !== "semester";
+  $("courseWisePanel").classList.toggle("hidden", !courseMode);
+  $("semesterWisePanel").classList.toggle("hidden", courseMode);
+  $("courseModeTab").classList.toggle("active", courseMode);
+  $("semesterModeTab").classList.toggle("active", !courseMode);
+  $("courseModeTab").setAttribute("aria-selected", courseMode ? "true" : "false");
+  $("semesterModeTab").setAttribute("aria-selected", courseMode ? "false" : "true");
+  $("resultLabel").textContent = courseMode ? "Current CGPA" : "Overall CGPA";
+  $("completedLabel").textContent = courseMode ? "Courses entered" : "Semesters entered";
+}
+
+function calculateActive() {
+  if (state.mode === "semester") calculateSemesterGpa();
+  else calculate();
+}
+
+function renderDepartment() {
+  const dept = COURSES[state.activeDept];
+  $("activeDepartmentName").textContent = dept.name;
+  $("totalCreditChip").textContent = `${dept.totalCredits.toFixed(2)} credits`;
+  const saved = getSavedGrades();
+  const container = $("semesterContainer");
+  container.innerHTML = dept.semesters.map((sem, semIndex) => {
+    const semCredits = sumCredits(sem.courses);
+    return `
+      <article class="semester-card ${semIndex < 2 ? "open" : ""}" data-semester="${semIndex}">
+        <header class="semester-header" role="button" tabindex="0" aria-expanded="${semIndex < 2 ? "true" : "false"}">
+          <div>
+            <p class="eyebrow">${dept.shortName}</p>
+            <h3>${sem.name}</h3>
+          </div>
+          <div class="sem-stats">
+            <span>${sem.courses.length} courses</span>
+            <span>${semCredits.toFixed(2)} credits</span>
+            <span class="sem-live" data-sem-live="${semIndex}">GPA -</span>
+          </div>
+        </header>
+        <div class="semester-body">
+          <table class="course-table">
+            <thead>
+              <tr>
+                <th>Code</th><th>Course</th><th>Type</th><th>Credit</th><th>CG / GP</th><th>Grade</th><th>Points</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${sem.courses.map((course) => renderCourseRow(course, semIndex, saved[getCourseId(semIndex, course)] || "")).join("")}
+            </tbody>
+          </table>
+        </div>
+      </article>
+    `;
+  }).join("") + `
+    <div class="notice"><strong>Department note:</strong> ${dept.note}</div>
+  `;
+
+  container.querySelectorAll(".semester-header").forEach(header => {
+    const toggle = () => {
+      const card = header.closest(".semester-card");
+      card.classList.toggle("open");
+      header.setAttribute("aria-expanded", card.classList.contains("open") ? "true" : "false");
+    };
+    header.addEventListener("click", toggle);
+    header.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggle();
+      }
+    });
+  });
+
+  container.querySelectorAll(".grade-input").forEach(input => {
+    input.addEventListener("input", (e) => {
+      validateInput(e.target);
+      saveGrade(e.target.dataset.courseId, e.target.value);
+      syncSelectFromInput(e.target);
+      calculateActive();
+    });
+  });
+
+  container.querySelectorAll(".grade-select").forEach(select => {
+    select.addEventListener("change", (e) => {
+      const input = document.querySelector(`.grade-input[data-course-id="${CSS.escape(e.target.dataset.courseId)}"]`);
+      input.value = e.target.value;
+      validateInput(input);
+      saveGrade(e.target.dataset.courseId, input.value);
+      calculateActive();
+    });
+  });
+
+  renderSemesterGpaInputs();
+  filterRows();
+  applyMode();
+  calculateActive();
+}
+
+function renderSemesterGpaInputs() {
+  const dept = COURSES[state.activeDept];
+  const saved = getSavedSemesterGpas();
+  const tbody = $("semesterGpaInputs");
+  tbody.innerHTML = dept.semesters.map((sem, semIndex) => {
+    const curriculumCredits = sumCredits(sem.courses);
+    const entry = saved[semIndex] || {};
+    const gpaValue = entry.gpa ?? "";
+    const creditValue = entry.credits ?? curriculumCredits.toFixed(2);
+    return `
+      <tr>
+        <td data-label="Semester"><span class="semester-name-cell">${sem.name}</span></td>
+        <td data-label="Curriculum credits"><span class="credit-pill">${curriculumCredits.toFixed(2)}</span></td>
+        <td data-label="Your semester GPA"><input class="semester-gpa-input" type="number" min="0" max="4" step="0.01" inputmode="decimal" placeholder="Example: 3.50" value="${escapeAttr(gpaValue)}" data-semester-index="${semIndex}" aria-label="GPA for ${escapeAttr(sem.name)}" /></td>
+        <td data-label="Credits to count"><input class="semester-credit-input" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeAttr(creditValue)}" data-semester-index="${semIndex}" aria-label="Credits to count for ${escapeAttr(sem.name)}" /></td>
+        <td data-label="Weighted points" class="semester-weighted-points" data-semester-points="${semIndex}">-</td>
+      </tr>
+    `;
+  }).join("");
+
+  tbody.querySelectorAll(".semester-gpa-input, .semester-credit-input").forEach(input => {
+    input.addEventListener("input", (e) => {
+      validateSemesterInput(e.target);
+      saveSemesterGpa(e.target.dataset.semesterIndex);
+      calculateActive();
+    });
+  });
+}
+
+function renderCourseRow(course, semIndex, savedValue) {
+  const id = getCourseId(semIndex, course);
+  return `
+    <tr class="course-row" data-search="${escapeAttr(`${course.code} ${course.title} ${course.type}`.toLowerCase())}">
+      <td><span class="course-code">${course.code}</span></td>
+      <td><div class="course-title">${course.title}</div></td>
+      <td><span class="course-type">${course.type}</span></td>
+      <td><span class="credit-pill">${course.credits.toFixed(2)}</span></td>
+      <td><input class="grade-input" type="number" min="0" max="4" step="0.01" inputmode="decimal" placeholder="-" value="${escapeAttr(savedValue)}" data-course-id="${id}" data-credit="${course.credits}" data-semester="${semIndex}" aria-label="Grade point for ${escapeAttr(course.code)}" /></td>
+      <td>${gradeSelect(id, savedValue)}</td>
+      <td class="points-cell" data-points-for="${id}">-</td>
+    </tr>
+  `;
+}
+
+function gradeSelect(courseId, savedValue) {
+  const options = [`<option value="">-</option>`].concat(GRADE_SCALE.map(g => {
+    const value = g.point.toFixed(2);
+    const selected = Number(savedValue).toFixed(2) === value ? "selected" : "";
+    return `<option value="${value}" ${selected}>${g.grade}</option>`;
+  }));
+  return `<select class="grade-select" data-course-id="${courseId}" aria-label="Letter grade"><option value="">-</option>${GRADE_SCALE.map(g => {
+    const value = g.point.toFixed(2);
+    const selected = Number(savedValue).toFixed(2) === value ? "selected" : "";
+    return `<option value="${value}" ${selected}>${g.grade}</option>`;
+  }).join("")}</select>`;
+}
+
+function syncSelectFromInput(input) {
+  const select = document.querySelector(`.grade-select[data-course-id="${CSS.escape(input.dataset.courseId)}"]`);
+  if (!select) return;
+  const value = Number(input.value);
+  const match = GRADE_SCALE.find(g => Math.abs(g.point - value) < 0.001);
+  select.value = match ? match.point.toFixed(2) : "";
+}
+
+function validateInput(input) {
+  const value = input.value === "" ? NaN : Number(input.value);
+  const invalid = input.value !== "" && (!Number.isFinite(value) || value < 0 || value > 4);
+  input.classList.toggle("invalid", invalid);
+  return !invalid;
+}
+
+function validateSemesterInput(input) {
+  if (!input) return true;
+  const value = input.value === "" ? NaN : Number(input.value);
+  const isGpa = input.classList.contains("semester-gpa-input");
+  const invalid = input.value !== "" && (!Number.isFinite(value) || value < 0 || (isGpa ? value > 4 : value <= 0));
+  input.classList.toggle("invalid", invalid);
+  return !invalid;
+}
+
+function calculateSemesterGpa() {
+  const dept = COURSES[state.activeDept];
+  let totalCredits = 0;
+  let totalPoints = 0;
+  let completed = 0;
+  const semResults = [];
+
+  dept.semesters.forEach((sem, semIndex) => {
+    const gpaInput = document.querySelector(`.semester-gpa-input[data-semester-index="${semIndex}"]`);
+    const creditInput = document.querySelector(`.semester-credit-input[data-semester-index="${semIndex}"]`);
+    const pointCell = document.querySelector(`[data-semester-points="${semIndex}"]`);
+    const gpaRaw = gpaInput ? gpaInput.value.trim() : "";
+    const creditRaw = creditInput ? creditInput.value.trim() : "";
+
+    validateSemesterInput(gpaInput);
+    validateSemesterInput(creditInput);
+
+    if (gpaRaw === "") {
+      if (pointCell) pointCell.textContent = "-";
+      semResults.push({ name: sem.name, credits: 0, points: 0, completed: 0, gpa: null });
+      return;
+    }
+
+    const gpa = Number(gpaRaw);
+    const credits = Number(creditRaw);
+    if (!Number.isFinite(gpa) || gpa < 0 || gpa > 4 || !Number.isFinite(credits) || credits <= 0) {
+      if (pointCell) pointCell.textContent = "Invalid";
+      semResults.push({ name: sem.name, credits: 0, points: 0, completed: 0, gpa: null });
+      return;
+    }
+
+    const points = gpa * credits;
+    totalCredits += credits;
+    totalPoints += points;
+    completed += 1;
+    if (pointCell) pointCell.textContent = points.toFixed(2);
+    semResults.push({ name: sem.name, credits, points, completed: 1, gpa });
+  });
+
+  const cgpa = totalCredits ? totalPoints / totalCredits : 0;
+  $("cgpaValue").textContent = cgpa.toFixed(2);
+  $("creditsCounted").textContent = totalCredits.toFixed(2);
+  $("pointsEarned").textContent = totalPoints.toFixed(2);
+  $("completedCourses").textContent = completed;
+  $("statusText").textContent = totalCredits ? (cgpa >= dept.minCgpa ? "On track" : "Below min") : "-";
+  $("statusText").style.color = totalCredits ? (cgpa >= dept.minCgpa ? "var(--success)" : "var(--warning)") : "var(--muted)";
+
+  const progress = Math.min(100, totalCredits / dept.totalCredits * 100);
+  $("creditProgress").style.width = `${progress}%`;
+  $("progressText").textContent = `${progress.toFixed(1)}%`;
+
+  semResults.forEach((r, i) => {
+    const live = document.querySelector(`[data-sem-live="${i}"]`);
+    if (live) live.textContent = r.gpa === null ? "GPA -" : `GPA ${r.gpa.toFixed(2)}`;
+  });
+  renderSemesterSummary(semResults);
+}
+
+function calculate() {
+  const dept = COURSES[state.activeDept];
+  const grades = getSavedGrades();
+  let totalCredits = 0;
+  let totalPoints = 0;
+  let completed = 0;
+  const semResults = [];
+
+  dept.semesters.forEach((sem, semIndex) => {
+    let semCredits = 0;
+    let semPoints = 0;
+    let semCompleted = 0;
+    sem.courses.forEach((course) => {
+      const id = getCourseId(semIndex, course);
+      const raw = grades[id];
+      const pointCell = document.querySelector(`[data-points-for="${CSS.escape(id)}"]`);
+      if (raw === undefined || raw === "") {
+        if (pointCell) pointCell.textContent = "-";
+        return;
+      }
+      const gp = Number(raw);
+      if (!Number.isFinite(gp) || gp < 0 || gp > 4) {
+        if (pointCell) pointCell.textContent = "Invalid";
+        return;
+      }
+      if (state.excludeFail && gp === 0) {
+        if (pointCell) pointCell.textContent = "F / excluded";
+        completed += 1;
+        semCompleted += 1;
+        return;
+      }
+      const points = gp * course.credits;
+      semCredits += course.credits;
+      semPoints += points;
+      semCompleted += 1;
+      totalCredits += course.credits;
+      totalPoints += points;
+      completed += 1;
+      if (pointCell) pointCell.textContent = points.toFixed(2);
+    });
+    semResults.push({ name: sem.name, credits: semCredits, points: semPoints, completed: semCompleted, gpa: semCredits ? semPoints / semCredits : null });
+  });
+
+  const cgpa = totalCredits ? totalPoints / totalCredits : 0;
+  $("cgpaValue").textContent = cgpa.toFixed(2);
+  $("creditsCounted").textContent = totalCredits.toFixed(2);
+  $("pointsEarned").textContent = totalPoints.toFixed(2);
+  $("completedCourses").textContent = completed;
+  $("statusText").textContent = totalCredits ? (cgpa >= dept.minCgpa ? "On track" : "Below min") : "-";
+  $("statusText").style.color = totalCredits ? (cgpa >= dept.minCgpa ? "var(--success)" : "var(--warning)") : "var(--muted)";
+
+  const progress = Math.min(100, totalCredits / dept.totalCredits * 100);
+  $("creditProgress").style.width = `${progress}%`;
+  $("progressText").textContent = `${progress.toFixed(1)}%`;
+
+  semResults.forEach((r, i) => {
+    const live = document.querySelector(`[data-sem-live="${i}"]`);
+    if (live) live.textContent = r.gpa === null ? "GPA -" : `GPA ${r.gpa.toFixed(2)}`;
+  });
+  renderSemesterSummary(semResults);
+}
+
+function renderSemesterSummary(results) {
+  $("semesterSummary").innerHTML = results.map(r => `
+    <div class="summary-row">
+      <span>${r.name}</span>
+      <span>${r.credits.toFixed(2)} cr</span>
+      <b>${r.gpa === null ? "-" : r.gpa.toFixed(2)}</b>
+    </div>
+  `).join("");
+}
+
+function renderGradeScale() {
+  $("gradeScale").innerHTML = GRADE_SCALE.map(g => `
+    <div class="grade-item"><strong>${g.grade}</strong><span>${g.point.toFixed(2)} • ${g.score}</span></div>
+  `).join("");
+}
+
+function filterRows() {
+  const q = state.search;
+  document.querySelectorAll(".course-row").forEach(row => {
+    row.classList.toggle("hidden-row", q && !row.dataset.search.includes(q));
+  });
+}
+
+function clearDepartmentGrades() {
+  const dept = COURSES[state.activeDept];
+  const ok = confirm(`Clear all saved course grades for ${dept.shortName}?`);
+  if (!ok) return;
+  localStorage.removeItem(storageKey(state.activeDept));
+  renderDepartment();
+}
+
+function clearSemesterGpas() {
+  const dept = COURSES[state.activeDept];
+  const ok = confirm(`Clear all saved semester GPAs for ${dept.shortName}?`);
+  if (!ok) return;
+  localStorage.removeItem(semesterStorageKey(state.activeDept));
+  renderDepartment();
+}
+
+function fillDemoGrades() {
+  const dept = COURSES[state.activeDept];
+  const grades = {};
+  dept.semesters.forEach((sem, semIndex) => {
+    sem.courses.forEach((course, courseIndex) => {
+      const demo = [4.00, 3.75, 3.50, 3.25, 3.00][(semIndex + courseIndex) % 5];
+      grades[getCourseId(semIndex, course)] = demo.toFixed(2);
+    });
+  });
+  localStorage.setItem(storageKey(state.activeDept), JSON.stringify(grades));
+  renderDepartment();
+}
+
+function exportData() {
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    activeDept: state.activeDept,
+    mode: state.mode,
+    excludeFail: state.excludeFail,
+    grades: Object.fromEntries(Object.keys(COURSES).map(id => [id, getSavedGrades(id)])),
+    semesterGpas: Object.fromEntries(Object.keys(COURSES).map(id => [id, getSavedSemesterGpas(id)]))
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "cgpa-calculator-grades.json";
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  URL.revokeObjectURL(url);
+}
+
+function importData(event) {
+  const file = event.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const data = JSON.parse(reader.result);
+      if (!data || !data.grades) throw new Error("Invalid file");
+      Object.entries(data.grades).forEach(([deptId, grades]) => {
+        if (COURSES[deptId] && typeof grades === "object") {
+          localStorage.setItem(storageKey(deptId), JSON.stringify(grades));
+        }
+      });
+      if (data.semesterGpas && typeof data.semesterGpas === "object") {
+        Object.entries(data.semesterGpas).forEach(([deptId, semesterGpas]) => {
+          if (COURSES[deptId] && typeof semesterGpas === "object") {
+            localStorage.setItem(semesterStorageKey(deptId), JSON.stringify(semesterGpas));
+          }
+        });
+      }
+      if (COURSES[data.activeDept]) {
+        state.activeDept = data.activeDept;
+        localStorage.setItem("activeDept", state.activeDept);
+      }
+      if (typeof data.excludeFail === "boolean") {
+        state.excludeFail = data.excludeFail;
+        localStorage.setItem("excludeFail", String(state.excludeFail));
+        $("excludeFailToggle").checked = state.excludeFail;
+      }
+      if (data.mode === "course" || data.mode === "semester") {
+        state.mode = data.mode;
+        localStorage.setItem("calcMode", state.mode);
+      }
+      renderDepartmentCards();
+      renderDepartment();
+      alert("Grades imported successfully.");
+    } catch (err) {
+      alert("Could not import this file. Please use the JSON exported by this website.");
+    } finally {
+      event.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+}
+
+function sumCredits(courses) {
+  return courses.reduce((sum, course) => sum + course.credits, 0);
+}
+
+function escapeAttr(value) {
+  return String(value).replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+}
+
+init();
+
+</script>
+</body>
+</html>
